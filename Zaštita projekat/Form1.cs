@@ -24,50 +24,100 @@ namespace Zaštita_projekat
             Color KeyboardBackground,
             Color KeyBackground,
             Color KeyText,
+            Color KeyBorder,
+            Color SpecialKeyBackground,
+            Color SpecialKeyText,
             Color SecondaryButton,
             Color Primary,
             Color IncomingBubble,
             Color IncomingText,
-            Color LogBackground);
+            Color LogBackground
+        );
 
+        // Svetlo plava / Ice Blue
+        private readonly ThemePalette iceBlueTheme = new(
+            FormBackground: Color.FromArgb(240, 249, 255),
+            ChatBackground: Color.White,
+            KeyboardBackground: Color.FromArgb(125, 211, 252), // svetlo plavi "backlight" ispod tastera
+            KeyBackground: Color.FromArgb(250, 252, 255),
+            KeyText: Color.FromArgb(14, 165, 233),             // svetlo plava / cijan slova
+            KeyBorder: Color.FromArgb(186, 230, 253),
+            SpecialKeyBackground: Color.FromArgb(241, 245, 249),
+            SpecialKeyText: Color.FromArgb(2, 132, 199),
+            SecondaryButton: Color.FromArgb(224, 242, 254),
+            Primary: Color.FromArgb(14, 165, 233),
+            IncomingBubble: Color.FromArgb(224, 242, 254),
+            IncomingText: Color.FromArgb(12, 74, 110),
+            LogBackground: Color.FromArgb(240, 249, 255));
+
+        // Crna / Dark tema
+        private readonly ThemePalette darkTheme = new(
+            FormBackground: Color.FromArgb(15, 23, 42),
+            ChatBackground: Color.FromArgb(30, 41, 59),
+            KeyboardBackground: Color.FromArgb(2, 6, 23),
+            KeyBackground: Color.FromArgb(30, 41, 59),
+            KeyText: Color.FromArgb(226, 232, 240),
+            KeyBorder: Color.FromArgb(51, 65, 85),
+            SpecialKeyBackground: Color.FromArgb(51, 65, 85),
+            SpecialKeyText: Color.FromArgb(248, 250, 252),
+            SecondaryButton: Color.FromArgb(51, 65, 85),
+            Primary: Color.FromArgb(56, 189, 248),
+            IncomingBubble: Color.FromArgb(51, 65, 85),
+            IncomingText: Color.FromArgb(241, 245, 249),
+            LogBackground: Color.FromArgb(30, 41, 59));
+
+        // Slate - osnovna tema (default)
         private readonly ThemePalette slateTheme = new(
-            Color.FromArgb(241, 245, 249),
-            Color.White,
-            Color.FromArgb(226, 232, 240),
-            Color.White,
-            Color.FromArgb(30, 41, 59),
-            Color.FromArgb(226, 232, 240),
-            Color.FromArgb(37, 99, 235),
-            Color.FromArgb(241, 245, 249),
-            Color.FromArgb(15, 23, 42),
-            Color.FromArgb(248, 250, 252));
+            FormBackground: Color.FromArgb(241, 245, 249),
+            ChatBackground: Color.White,
+            KeyboardBackground: Color.FromArgb(203, 213, 225),
+            KeyBackground: Color.White,
+            KeyText: Color.FromArgb(30, 41, 59),
+            KeyBorder: Color.FromArgb(148, 163, 184),
+            SpecialKeyBackground: Color.FromArgb(226, 232, 240),
+            SpecialKeyText: Color.FromArgb(15, 23, 42),
+            SecondaryButton: Color.FromArgb(226, 232, 240),
+            Primary: Color.FromArgb(37, 99, 235),
+            IncomingBubble: Color.FromArgb(241, 245, 249),
+            IncomingText: Color.FromArgb(15, 23, 42),
+            LogBackground: Color.FromArgb(248, 250, 252));
 
+        //Ocean theme
         private readonly ThemePalette oceanTheme = new(
-            Color.FromArgb(236, 254, 255),
-            Color.White,
-            Color.FromArgb(207, 250, 254),
-            Color.FromArgb(248, 250, 252),
-            Color.FromArgb(22, 78, 99),
-            Color.FromArgb(224, 242, 254),
-            Color.FromArgb(14, 165, 233),
-            Color.FromArgb(224, 242, 254),
-            Color.FromArgb(12, 74, 110),
-            Color.FromArgb(240, 249, 255));
+            FormBackground: Color.FromArgb(236, 254, 255),
+            ChatBackground: Color.White,
+            KeyboardBackground: Color.FromArgb(165, 243, 252),
+            KeyBackground: Color.FromArgb(248, 250, 252),
+            KeyText: Color.FromArgb(22, 78, 99),
+            KeyBorder: Color.FromArgb(103, 232, 249),
+            SpecialKeyBackground: Color.FromArgb(207, 250, 254),
+            SpecialKeyText: Color.FromArgb(21, 94, 117),
+            SecondaryButton: Color.FromArgb(224, 242, 254),
+            Primary: Color.FromArgb(8, 145, 178),
+            IncomingBubble: Color.FromArgb(224, 242, 254),
+            IncomingText: Color.FromArgb(12, 74, 110),
+            LogBackground: Color.FromArgb(240, 249, 255));
 
+        // Lavender theme
         private readonly ThemePalette lavenderTheme = new(
-            Color.FromArgb(250, 245, 255),
-            Color.White,
-            Color.FromArgb(243, 232, 255),
-            Color.FromArgb(253, 244, 255),
-            Color.FromArgb(88, 28, 135),
-            Color.FromArgb(237, 233, 254),
-            Color.FromArgb(124, 58, 237),
-            Color.FromArgb(245, 243, 255),
-            Color.FromArgb(46, 16, 101),
-            Color.FromArgb(250, 250, 255));
+            FormBackground: Color.FromArgb(250, 245, 255),
+            ChatBackground: Color.White,
+            KeyboardBackground: Color.FromArgb(216, 180, 254),
+            KeyBackground: Color.FromArgb(253, 244, 255),
+            KeyText: Color.FromArgb(88, 28, 135),
+            KeyBorder: Color.FromArgb(192, 132, 252),
+            SpecialKeyBackground: Color.FromArgb(233, 213, 255),
+            SpecialKeyText: Color.FromArgb(59, 7, 100),
+            SecondaryButton: Color.FromArgb(237, 233, 254),
+            Primary: Color.FromArgb(124, 58, 237),
+            IncomingBubble: Color.FromArgb(245, 243, 255),
+            IncomingText: Color.FromArgb(46, 16, 101),
+            LogBackground: Color.FromArgb(250, 250, 255));
 
         private ThemePalette ActivePalette => cmbTheme?.SelectedItem?.ToString() switch
         {
+            "Ice Blue" => iceBlueTheme,
+            "Dark" => darkTheme,
             "Ocean" => oceanTheme,
             "Lavender" => lavenderTheme,
             _ => slateTheme
@@ -519,13 +569,12 @@ namespace Zaštita_projekat
             BackColor = Color.FromArgb(241, 245, 249);
             Font = new Font("Segoe UI", 9F, FontStyle.Regular);
             Text = "Sigurna komunikacija - Zaštita projekta";
-            MinimumSize = new Size(980, 870);
-            ClientSize = new Size(1216, 870);
+            MinimumSize = new Size(1280, 960);
+            ClientSize = new Size(1320, 990);
             StartPosition = FormStartPosition.CenterScreen;
 
             Color slate = Color.FromArgb(51, 65, 85);
             Color blue = Color.FromArgb(37, 99, 235);
-            Color blueHover = Color.FromArgb(29, 78, 216);
 
             ConfigureTextBox(txtHost);
             ConfigureTextBox(txtPort);
@@ -547,41 +596,55 @@ namespace Zaštita_projekat
             listActivityLog.BackColor = slateTheme.LogBackground;
             listActivityLog.ForeColor = Color.FromArgb(100, 116, 139);
 
-            txtMessage.Location = new Point(16, 454);
-            txtMessage.Size = new Size(858, 27);
-            txtMessage.Font = new Font("Segoe UI", 11F);
-            btnSendMessage.Location = new Point(886, 452);
-            btnSendMessage.Size = new Size(150, 40);
-            btnSendFile.Location = new Point(1048, 452);
-            btnSendFile.Size = new Size(152, 40);
+            int margin = 16;
+            int contentWidth = ClientSize.Width - (margin * 2); // 1288px
 
-            txtTargetDirectory.Location = new Point(17, 65);
-            txtTargetDirectory.Size = new Size(332, 27);
-            btnStartWatcher.Location = new Point(361, 63);
+            txtTargetDirectory.Location = new Point(margin, 65);
+            txtTargetDirectory.Size = new Size(360, 27);
+            btnStartWatcher.Location = new Point(388, 63);
             btnStartWatcher.Size = new Size(190, 31);
-            btnStopWatcher.Location = new Point(561, 63);
+            btnStopWatcher.Location = new Point(588, 63);
             btnStopWatcher.Size = new Size(150, 31);
 
-            lblTheme.Location = new Point(1034, 69);
+            lblTheme.Location = new Point(ClientSize.Width - 198, 69);
             lblTheme.Size = new Size(48, 20);
-            cmbTheme.Location = new Point(1082, 66);
-            cmbTheme.Size = new Size(118, 28);
+            cmbTheme.Location = new Point(ClientSize.Width - 146, 66);
+            cmbTheme.Size = new Size(130, 28);
+
+            lblConnectionStatus.Location = new Point(ClientSize.Width - 252, 19);
+            lblConnectionStatus.Padding = new Padding(10, 2, 10, 2);
+            lblConnectionStatus.TextAlign = ContentAlignment.MiddleCenter;
+            lblConnectionStatus.AutoSize = false;
+            lblConnectionStatus.Size = new Size(236, 24);
+            SetConnectionStatus("Nije povezano");
+
+            chatPanel.Location = new Point(margin, 112);
+            chatPanel.Size = new Size(contentWidth, 355);
+
+            int messageRowY = chatPanel.Bottom + 12;
+            txtMessage.Location = new Point(margin, messageRowY + 6);
+            txtMessage.Size = new Size(contentWidth - 328, 28);
+            txtMessage.Font = new Font("Segoe UI", 11F);
+
+            btnSendMessage.Location = new Point(txtMessage.Right + 12, messageRowY);
+            btnSendMessage.Size = new Size(154, 40);
+
+            btnSendFile.Location = new Point(btnSendMessage.Right + 12, messageRowY);
+            btnSendFile.Size = new Size(152, 40);
 
             ConfigureOnScreenKeyboard();
             ApplyTheme();
-            listActivityLog.Location = new Point(16, 686);
-            listActivityLog.Size = new Size(1184, 145);
+            if (cmbTheme.SelectedIndex < 0 && cmbTheme.Items.Count > 0)
+            {
+                cmbTheme.SelectedIndex = 0;
+            }
+
+            listActivityLog.Location = new Point(margin, keyboardPanel.Bottom + 14);
+            listActivityLog.Size = new Size(contentWidth, ClientSize.Height - (keyboardPanel.Bottom + 14) - margin);
 
             KeyPreview = true;
             KeyDown += Form1_KeyDown;
             KeyUp += Form1_KeyUp;
-
-            lblConnectionStatus.Location = new Point(943, 19);
-            lblConnectionStatus.Padding = new Padding(10, 2, 10, 2);
-            lblConnectionStatus.TextAlign = ContentAlignment.MiddleCenter;
-            lblConnectionStatus.AutoSize = false;
-            lblConnectionStatus.Size = new Size(220, 24);
-            SetConnectionStatus("Nije povezano");
         }
 
         private static void ConfigureTextBox(TextBox textBox)
@@ -608,66 +671,107 @@ namespace Zaštita_projekat
             button.Cursor = Cursors.Hand;
         }
 
-        private static void ConfigureListBox(ListBox listBox)
-        {
-            listBox.BackColor = Color.White;
-            listBox.ForeColor = Color.FromArgb(30, 41, 59);
-            listBox.BorderStyle = BorderStyle.FixedSingle;
-        }
-
         private void ConfigureOnScreenKeyboard()
         {
-            keyboardPanel.Location = new Point(16, 500);
-            keyboardPanel.Size = new Size(1184, 176);
-            keyboardPanel.BackColor = Color.White;
-            keyboardPanel.BorderStyle = BorderStyle.FixedSingle;
+            keyboardPanel.Controls.Clear();
+            keyboardButtons.Clear();
 
-            AddKeyboardRow(new[]
-            {
-                "1", "2", "3", "4", "5", "6", "7", "8", "9", "0", "-", "."
-            });
-            AddKeyboardRow(new[]
-            {
-                "Q", "W", "E", "R", "T", "Y", "U", "I", "O", "P", "Š", "Ž"
-            });
-            AddKeyboardRow(new[]
-            {
-                "A", "S", "D", "F", "G", "H", "J", "K", "L", "Č", "Ć"
-            });
-            AddKeyboardRow(new[]
-            {
-                "Z", "X", "C", "V", "B", "N", "M", "Đ", "-", ".", ","
-            });
+            int margin = 16;
+            int kbTop = txtMessage.Top + 46; // 531
+            int kbWidth = ClientSize.Width - (margin * 2); // 1288
+            int kbHeight = 268; // dovoljno visoko za 5 redova bez sečenja
 
-            Panel bottomRow = CreateKeyboardRow();
-            AddKeyboardButton(bottomRow, "← BACKSPACE", "BACKSPACE", 140);
-            AddKeyboardButton(bottomRow, "RAZMAK", "SPACE", 560);
-            AddKeyboardButton(bottomRow, "OČISTI", "CLEAR", 140);
-            AddKeyboardButton(bottomRow, "POŠALJI", "ENTER", 140);
-            keyboardPanel.Controls.Add(bottomRow);
+            keyboardPanel.Location = new Point(margin, kbTop);
+            keyboardPanel.Size = new Size(kbWidth, kbHeight);
+            keyboardPanel.BorderStyle = BorderStyle.None;
+            keyboardPanel.Padding = new Padding(10);
 
-            Controls.Add(keyboardPanel);
-        }
+            int h = 44; // veći tasteri
+            int gap = 6;
 
-        private void AddKeyboardRow(IEnumerable<string> keys)
-        {
-            Panel row = CreateKeyboardRow();
-            foreach (string key in keys)
+            // Širina reda 1: 12 tastera * 72 + 11 * 6 + 150 (BACK) = 1080
+            int frameWidth = 1100;
+            int frameHeight = (h * 5) + (gap * 4) + 12; // 256
+
+            Panel keyFrame = new()
             {
-                AddKeyboardButton(row, key, key, 44);
+                Name = "keyFrame",
+                Size = new Size(frameWidth, frameHeight),
+                Location = new Point((kbWidth - frameWidth) / 2, (kbHeight - frameHeight) / 2)
+            };
+            keyboardPanel.Controls.Add(keyFrame);
+
+            // Red 1: Brojevi + Backspace
+            int y = 6;
+            int x = 6;
+            string[] row1 = { "1", "2", "3", "4", "5", "6", "7", "8", "9", "0", "-", "." };
+            foreach (string k in row1)
+            {
+                AddKey(keyFrame, k, k, x, y, 72, h);
+                x += 72 + gap;
+            }
+            AddKey(keyFrame, "← BACK", "BACKSPACE", x, y, 152, h);
+
+            // Red 2: Q..Ž
+            y += h + gap;
+            x = 42;
+            string[] row2 = { "Q", "W", "E", "R", "T", "Y", "U", "I", "O", "P", "Š", "Ž" };
+            foreach (string k in row2)
+            {
+                AddKey(keyFrame, k, k, x, y, 78, h);
+                x += 78 + gap;
             }
 
-            keyboardPanel.Controls.Add(row);
+            // Red 3: A..Ć
+            y += h + gap;
+            x = 74;
+            string[] row3 = { "A", "S", "D", "F", "G", "H", "J", "K", "L", "Č", "Ć" };
+            foreach (string k in row3)
+            {
+                AddKey(keyFrame, k, k, x, y, 80, h);
+                x += 80 + gap;
+            }
+
+            // Red 4: Z..,
+            y += h + gap;
+            x = 118;
+            string[] row4 = { "Z", "X", "C", "V", "B", "N", "M", "Đ", ",", "." };
+            foreach (string k in row4)
+            {
+                AddKey(keyFrame, k, k, x, y, 80, h);
+                x += 80 + gap;
+            }
+
+            // Red 5: OČISTI + široki RAZMAK (uvek vidljiv)
+            y += h + gap;
+            x = 200;
+            AddKey(keyFrame, "OČISTI", "CLEAR", x, y, 150, h);
+            x += 150 + gap;
+            AddKey(keyFrame, "━━━━━━━━━━━━", "SPACE", x, y, 540, h);
+
+            if (!Controls.Contains(keyboardPanel))
+            {
+                Controls.Add(keyboardPanel);
+            }
         }
 
-        private Panel CreateKeyboardRow()
+        private void AddKey(Panel parent, string text, string action, int x, int y, int width, int height)
         {
-            return new Panel
+            Button button = new()
             {
-                Dock = DockStyle.Top,
-                Height = 34,
-                Padding = new Padding(4)
+                Text = text,
+                Location = new Point(x, y),
+                Size = new Size(width, height),
+                FlatStyle = FlatStyle.Flat,
+                Font = new Font("Segoe UI", 9.5F, FontStyle.Bold),
+                Cursor = Cursors.Hand,
+                Tag = action,
+                TabStop = false
             };
+            button.FlatAppearance.BorderSize = 1;
+            button.Click += OnScreenKeyClicked;
+            parent.Controls.Add(button);
+            keyboardButtons[$"{action}_{x}_{y}"] = button; // jedinstven ključ ako se "." i "-" ponavljaju
         }
 
         private void AddKeyboardButton(Panel row, string text, string action, int width)
@@ -793,24 +897,6 @@ namespace Zaštita_projekat
             };
         }
 
-        private void HighlightKeyboardKey(string action, bool pressed)
-        {
-            if (!keyboardButtons.TryGetValue(action, out Button? button))
-            {
-                return;
-            }
-
-            ThemePalette palette = ActivePalette;
-            button.BackColor = pressed
-                ? palette.Primary
-                : (action is "BACKSPACE" or "CLEAR" or "ENTER"
-                    ? Color.FromArgb(203, 213, 225)
-                    : palette.KeyBackground);
-            button.ForeColor = pressed
-                ? Color.White
-                : Color.FromArgb(30, 41, 59);
-        }
-
         private string SelectedAlgorithm =>
             cmbAlgorithm.SelectedItem?.ToString() ?? CipherAlgorithms.Playfair;
 
@@ -823,9 +909,18 @@ namespace Zaštita_projekat
         {
             ThemePalette palette = ActivePalette;
             BackColor = palette.FormBackground;
+            lblTheme.ForeColor = palette.KeyText;
             chatPanel.BackColor = palette.ChatBackground;
             keyboardPanel.BackColor = palette.KeyboardBackground;
+
+            // Ako koristiš keyFrame unutar keyboardPanel-a
+            if (keyboardPanel.Controls.ContainsKey("keyFrame"))
+            {
+                keyboardPanel.Controls["keyFrame"]!.BackColor = palette.KeyboardBackground;
+            }
+
             listActivityLog.BackColor = palette.LogBackground;
+            listActivityLog.ForeColor = palette.KeyText;
 
             ConfigureCombo(cmbAlgorithm);
             ConfigureCombo(cmbTheme);
@@ -848,17 +943,30 @@ namespace Zaštita_projekat
             foreach (Button button in keyboardButtons.Values)
             {
                 string? action = button.Tag?.ToString();
-                button.BackColor = action is "BACKSPACE" or "CLEAR"
-                    ? Color.FromArgb(203, 213, 225)
-                    : action == "ENTER"
-                        ? palette.Primary
-                        : palette.KeyBackground;
-                button.ForeColor = action == "ENTER"
-                    ? Color.White
-                    : palette.KeyText;
+                bool isSpecial = action is "BACKSPACE" or "CLEAR";
+                button.BackColor = isSpecial ? palette.SpecialKeyBackground : palette.KeyBackground;
+                button.ForeColor = isSpecial ? palette.SpecialKeyText : palette.KeyText;
+                button.FlatAppearance.BorderColor = palette.KeyBorder;
+                button.FlatAppearance.MouseOverBackColor = palette.KeyBorder;
             }
 
             SetConnectionStatus(lblConnectionStatus.Text);
+        }
+
+        private void HighlightKeyboardKey(string action, bool pressed)
+        {
+            ThemePalette palette = ActivePalette;
+            foreach (Button button in keyboardButtons.Values)
+            {
+                if (button.Tag?.ToString() != action) continue;
+                bool isSpecial = action is "BACKSPACE" or "CLEAR";
+                button.BackColor = pressed
+                    ? palette.Primary
+                    : (isSpecial ? palette.SpecialKeyBackground : palette.KeyBackground);
+                button.ForeColor = pressed
+                    ? Color.White
+                    : (isSpecial ? palette.SpecialKeyText : palette.KeyText);
+            }
         }
 
         private void AddOutgoingMessage(string text, DateTime timestamp)

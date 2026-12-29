@@ -135,7 +135,7 @@
             // 
             cmbTheme.DropDownStyle = ComboBoxStyle.DropDownList;
             cmbTheme.FormattingEnabled = true;
-            cmbTheme.Items.AddRange(new object[] { "Slate", "Ocean", "Lavender" });
+            cmbTheme.Items.AddRange(new object[] { "Ice Blue", "Dark", "Slate", "Ocean", "Lavender" });
             cmbTheme.Location = new Point(1082, 66);
             cmbTheme.Name = "cmbTheme";
             cmbTheme.Size = new Size(118, 28);
