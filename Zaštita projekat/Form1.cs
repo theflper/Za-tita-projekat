@@ -14,9 +14,14 @@ namespace Zaštita_projekat
         private CancellationTokenSource? connectionCts;
         private readonly ConversationHistoryStore historyStore = new();
         private readonly FileWatcherService fileWatcher = new();
-        private readonly Dictionary<string, Button> keyboardButtons = new(StringComparer.OrdinalIgnoreCase);
+        private readonly Dictionary<string, List<Button>> keyboardButtons = new(StringComparer.OrdinalIgnoreCase);
+        private readonly Dictionary<Button, string> keyBaseLabels = new();
+        private readonly List<Button> letterButtons = new();
         private readonly Panel keyboardPanel = new();
         private bool applyingRemoteAlgorithm;
+        private bool capsLockOn;
+
+        private bool ShouldUseUppercase => capsLockOn;
 
         private sealed record ThemePalette(
             Color FormBackground,
@@ -31,16 +36,14 @@ namespace Zaštita_projekat
             Color Primary,
             Color IncomingBubble,
             Color IncomingText,
-            Color LogBackground
-        );
+            Color LogBackground);
 
-        // Svetlo plava / Ice Blue
         private readonly ThemePalette iceBlueTheme = new(
             FormBackground: Color.FromArgb(240, 249, 255),
             ChatBackground: Color.White,
-            KeyboardBackground: Color.FromArgb(125, 211, 252), // svetlo plavi "backlight" ispod tastera
+            KeyboardBackground: Color.FromArgb(125, 211, 252),
             KeyBackground: Color.FromArgb(250, 252, 255),
-            KeyText: Color.FromArgb(14, 165, 233),             // svetlo plava / cijan slova
+            KeyText: Color.FromArgb(14, 165, 233),
             KeyBorder: Color.FromArgb(186, 230, 253),
             SpecialKeyBackground: Color.FromArgb(241, 245, 249),
             SpecialKeyText: Color.FromArgb(2, 132, 199),
@@ -50,10 +53,9 @@ namespace Zaštita_projekat
             IncomingText: Color.FromArgb(12, 74, 110),
             LogBackground: Color.FromArgb(240, 249, 255));
 
-        // Crna / Dark tema
         private readonly ThemePalette darkTheme = new(
             FormBackground: Color.FromArgb(15, 23, 42),
-            ChatBackground: Color.FromArgb(30, 41, 59),
+            ChatBackground: Color.FromArgb(15, 23, 42),
             KeyboardBackground: Color.FromArgb(2, 6, 23),
             KeyBackground: Color.FromArgb(30, 41, 59),
             KeyText: Color.FromArgb(226, 232, 240),
@@ -61,12 +63,11 @@ namespace Zaštita_projekat
             SpecialKeyBackground: Color.FromArgb(51, 65, 85),
             SpecialKeyText: Color.FromArgb(248, 250, 252),
             SecondaryButton: Color.FromArgb(51, 65, 85),
-            Primary: Color.FromArgb(56, 189, 248),
-            IncomingBubble: Color.FromArgb(51, 65, 85),
+            Primary: Color.FromArgb(14, 165, 233),
+            IncomingBubble: Color.FromArgb(30, 41, 59),
             IncomingText: Color.FromArgb(241, 245, 249),
             LogBackground: Color.FromArgb(30, 41, 59));
 
-        // Slate - osnovna tema (default)
         private readonly ThemePalette slateTheme = new(
             FormBackground: Color.FromArgb(241, 245, 249),
             ChatBackground: Color.White,
@@ -82,7 +83,6 @@ namespace Zaštita_projekat
             IncomingText: Color.FromArgb(15, 23, 42),
             LogBackground: Color.FromArgb(248, 250, 252));
 
-        //Ocean theme
         private readonly ThemePalette oceanTheme = new(
             FormBackground: Color.FromArgb(236, 254, 255),
             ChatBackground: Color.White,
@@ -98,7 +98,6 @@ namespace Zaštita_projekat
             IncomingText: Color.FromArgb(12, 74, 110),
             LogBackground: Color.FromArgb(240, 249, 255));
 
-        // Lavender theme
         private readonly ThemePalette lavenderTheme = new(
             FormBackground: Color.FromArgb(250, 245, 255),
             ChatBackground: Color.White,
@@ -193,21 +192,19 @@ namespace Zaštita_projekat
                 MessageBox.Show($"Zahtev za FSW nije poslat: {exception.Message}");
             }
         }
+
         private async void Form1_Load(object sender, EventArgs e)
         {
-            //MessageBox.Show(AppDomain.CurrentDomain.BaseDirectory);
-            LoadLogsFromFile(); // Učitavanje iz .txt fajla prilikom pokretanja aplikacije
+            LoadLogsFromFile();
             await LoadConversationHistoryAsync();
         }
+
         public void LogActivity(string activityType, bool success, string details, string senderReceiver)
         {
             string statusText = success ? "USPEH" : "NEUSPEH";
             string timestamp = DateTime.Now.ToString("HH:mm:ss");
-
-            // Format za log (bez tajni i čistog teksta poruka, u skladu sa zahtevima)
             string logLine = $"[{timestamp}] | [{activityType}] | {statusText} | Učesnik: {senderReceiver} | {details}";
 
-            // 1. Upis u .txt fajl na disku (bin/Debug)
             try
             {
                 File.AppendAllText(logFilePath, logLine + Environment.NewLine);
@@ -217,28 +214,23 @@ namespace Zaštita_projekat
                 Console.WriteLine($"Greška pri upisu u fajl: {ex.Message}");
             }
 
-            // 2. Ispis u konzolu (za brzu proveru)
             Console.WriteLine(logLine);
 
-            // 3. Dodavanje u bafer za prikaz na formi (poslednjih 5)
             if (logBuffer.Count >= MaxLogBuffer)
             {
-                logBuffer.Dequeue(); // Ukloni najstariji
+                logBuffer.Dequeue();
             }
             logBuffer.Enqueue(logLine);
 
-            // Ažuriranje ListBox-a na formi
             UpdateLogUI();
         }
 
-        // Učitavanje poslednjih logova iz .txt fajla pri pokretanju (Load aplikacije)
         private void LoadLogsFromFile()
         {
             if (File.Exists(logFilePath))
             {
                 try
                 {
-                    // Čitamo sve linije i odbacujemo skroz prazne redove
                     string[] allLines = File.ReadAllLines(logFilePath)
                                             .Where(line => !string.IsNullOrWhiteSpace(line))
                                             .ToArray();
@@ -254,7 +246,6 @@ namespace Zaštita_projekat
                     }
                     else
                     {
-                        // Ako je fajl stvarno prazan
                         listActivityLog.Items.Clear();
                         listActivityLog.Items.Add("Nema prethodnih logova.");
                     }
@@ -271,7 +262,6 @@ namespace Zaštita_projekat
             }
         }
 
-        // Osvežavanje ListBox kontrole na ekranu
         private void UpdateLogUI()
         {
             listActivityLog.Items.Clear();
@@ -280,7 +270,6 @@ namespace Zaštita_projekat
                 listActivityLog.Items.Add(log);
             }
 
-            // Automatski skroluj na poslednju stavku
             if (listActivityLog.Items.Count > 0)
             {
                 listActivityLog.TopIndex = listActivityLog.Items.Count - 1;
@@ -409,18 +398,19 @@ namespace Zaštita_projekat
 
             try
             {
+                string fileName = Path.GetFileName(dialog.FileName);
                 FileTransferService service = new(peer, SelectedAlgorithm);
                 await service.SendFileAsync(txtSenderName.Text.Trim(), dialog.FileName);
-                AddSystemMessage($"Poslat fajl: {Path.GetFileName(dialog.FileName)}", DateTime.Now);
+                AddSystemMessage($"Poslat fajl: {fileName}", DateTime.Now, outgoing: true);
                 await historyStore.AppendAsync(new ConversationHistoryEntry
                 {
                     TimestampUtc = DateTime.UtcNow,
                     Direction = "Outgoing",
                     SenderName = txtSenderName.Text.Trim(),
                     ContentType = ContentType.File,
-                    Content = Path.GetFileName(dialog.FileName)
+                    Content = fileName
                 });
-                LogActivity("SLANJE FAJLA", true, Path.GetFileName(dialog.FileName), "druga instanca");
+                LogActivity("SLANJE FAJLA", true, fileName, "druga instanca");
             }
             catch (Exception exception)
             {
@@ -498,16 +488,17 @@ namespace Zaštita_projekat
                         "ReceivedFiles");
                     string savedPath = await new FileTransferService(connectedPeer)
                         .ReceiveFileAsync(packet, targetDirectory);
-                    AddSystemMessage($"Primljen fajl: {Path.GetFileName(savedPath)}", DateTime.Now);
+                    string fileName = Path.GetFileName(savedPath);
+                    AddSystemMessage($"Primljen fajl: {fileName}", DateTime.Now, outgoing: false);
                     await historyStore.AppendAsync(new ConversationHistoryEntry
                     {
                         TimestampUtc = packet.Metadata.SentAtUtc,
                         Direction = "Incoming",
                         SenderName = packet.Metadata.SenderName,
                         ContentType = ContentType.File,
-                        Content = Path.GetFileName(savedPath)
+                        Content = fileName
                     });
-                    LogActivity("PRIJEM FAJLA", true, Path.GetFileName(savedPath), packet.Metadata.SenderName);
+                    LogActivity("PRIJEM FAJLA", true, fileName, packet.Metadata.SenderName);
                 }
             }
             catch (Exception exception)
@@ -592,12 +583,8 @@ namespace Zaštita_projekat
             ConfigureButton(btnStartWatcher, blue);
             ConfigureButton(btnStopWatcher, slate);
 
-            chatPanel.BackColor = Color.White;
-            listActivityLog.BackColor = slateTheme.LogBackground;
-            listActivityLog.ForeColor = Color.FromArgb(100, 116, 139);
-
             int margin = 16;
-            int contentWidth = ClientSize.Width - (margin * 2); // 1288px
+            int contentWidth = ClientSize.Width - (margin * 2);
 
             txtTargetDirectory.Location = new Point(margin, 65);
             txtTargetDirectory.Size = new Size(360, 27);
@@ -675,23 +662,23 @@ namespace Zaštita_projekat
         {
             keyboardPanel.Controls.Clear();
             keyboardButtons.Clear();
+            keyBaseLabels.Clear();
+            letterButtons.Clear();
 
             int margin = 16;
-            int kbTop = txtMessage.Top + 46; // 531
-            int kbWidth = ClientSize.Width - (margin * 2); // 1288
-            int kbHeight = 268; // dovoljno visoko za 5 redova bez sečenja
+            int kbTop = txtMessage.Top + 46;
+            int kbWidth = ClientSize.Width - (margin * 2);
+            int kbHeight = 268;
 
             keyboardPanel.Location = new Point(margin, kbTop);
             keyboardPanel.Size = new Size(kbWidth, kbHeight);
             keyboardPanel.BorderStyle = BorderStyle.None;
             keyboardPanel.Padding = new Padding(10);
 
-            int h = 44; // veći tasteri
+            int h = 44;
             int gap = 6;
-
-            // Širina reda 1: 12 tastera * 72 + 11 * 6 + 150 (BACK) = 1080
-            int frameWidth = 1100;
-            int frameHeight = (h * 5) + (gap * 4) + 12; // 256
+            int frameWidth = 1140;
+            int frameHeight = (h * 5) + (gap * 4) + 12;
 
             Panel keyFrame = new()
             {
@@ -712,7 +699,7 @@ namespace Zaštita_projekat
             }
             AddKey(keyFrame, "← BACK", "BACKSPACE", x, y, 152, h);
 
-            // Red 2: Q..Ž
+            // Red 2: Q..Ž (12 tastera, x = 42, širina 78)
             y += h + gap;
             x = 42;
             string[] row2 = { "Q", "W", "E", "R", "T", "Y", "U", "I", "O", "P", "Š", "Ž" };
@@ -722,37 +709,41 @@ namespace Zaštita_projekat
                 x += 78 + gap;
             }
 
-            // Red 3: A..Ć
+            // Red 3: CAPS + A..Ć (poravnato identično sa 2. redom: 12 tastera, x = 42, širina 78)
             y += h + gap;
-            x = 74;
+            x = 42;
+            AddKey(keyFrame, "CAPS", "CAPS", x, y, 78, h);
+            x += 78 + gap;
             string[] row3 = { "A", "S", "D", "F", "G", "H", "J", "K", "L", "Č", "Ć" };
             foreach (string k in row3)
             {
-                AddKey(keyFrame, k, k, x, y, 80, h);
-                x += 80 + gap;
+                AddKey(keyFrame, k, k, x, y, 78, h);
+                x += 78 + gap;
             }
 
-            // Red 4: Z..,
+            // Red 4: Z.., (centrirano u odnosu na 2. i 3. red)
             y += h + gap;
-            x = 118;
+            x = 126;
             string[] row4 = { "Z", "X", "C", "V", "B", "N", "M", "Đ", ",", "." };
             foreach (string k in row4)
             {
-                AddKey(keyFrame, k, k, x, y, 80, h);
-                x += 80 + gap;
+                AddKey(keyFrame, k, k, x, y, 78, h);
+                x += 78 + gap;
             }
 
-            // Red 5: OČISTI + široki RAZMAK (uvek vidljiv)
+            // Red 5: OČISTI (DEL) + široki RAZMAK
             y += h + gap;
             x = 200;
-            AddKey(keyFrame, "OČISTI", "CLEAR", x, y, 150, h);
-            x += 150 + gap;
-            AddKey(keyFrame, "━━━━━━━━━━━━", "SPACE", x, y, 540, h);
+            AddKey(keyFrame, "OČISTI (DEL)", "CLEAR", x, y, 185, h);
+            x += 185 + gap;
+            AddKey(keyFrame, "━━━━━━━━━━━━", "SPACE", x, y, 505, h);
 
             if (!Controls.Contains(keyboardPanel))
             {
                 Controls.Add(keyboardPanel);
             }
+
+            UpdateKeyboardCaseLabels();
         }
 
         private void AddKey(Panel parent, string text, string action, int x, int y, int width, int height)
@@ -763,7 +754,7 @@ namespace Zaštita_projekat
                 Location = new Point(x, y),
                 Size = new Size(width, height),
                 FlatStyle = FlatStyle.Flat,
-                Font = new Font("Segoe UI", 9.5F, FontStyle.Bold),
+                Font = new Font("Segoe UI", 10.5F, FontStyle.Bold),
                 Cursor = Cursors.Hand,
                 Tag = action,
                 TabStop = false
@@ -771,31 +762,41 @@ namespace Zaštita_projekat
             button.FlatAppearance.BorderSize = 1;
             button.Click += OnScreenKeyClicked;
             parent.Controls.Add(button);
-            keyboardButtons[$"{action}_{x}_{y}"] = button; // jedinstven ključ ako se "." i "-" ponavljaju
+
+            if (!keyboardButtons.TryGetValue(action, out List<Button>? list))
+            {
+                list = new List<Button>();
+                keyboardButtons[action] = list;
+            }
+            list.Add(button);
+
+            if (action.Length == 1 && char.IsLetter(action[0]))
+            {
+                letterButtons.Add(button);
+                keyBaseLabels[button] = text;
+            }
         }
 
-        private void AddKeyboardButton(Panel row, string text, string action, int width)
+        private void UpdateKeyboardCaseLabels()
         {
-            Button button = new()
+            bool upper = ShouldUseUppercase;
+            foreach (Button btn in letterButtons)
             {
-                Text = text,
-                Size = new Size(width, 30),
-                Dock = DockStyle.Left,
-                Margin = new Padding(3, 0, 3, 0),
-                FlatStyle = FlatStyle.Flat,
-                BackColor = action is "BACKSPACE" or "CLEAR" or "ENTER"
-                    ? Color.FromArgb(203, 213, 225)
-                    : Color.FromArgb(226, 232, 240),
-                ForeColor = Color.FromArgb(30, 41, 59),
-                Font = new Font("Segoe UI", 9F, FontStyle.Bold),
-                Cursor = Cursors.Hand,
-                Tag = action
-            };
-            button.FlatAppearance.BorderSize = 1;
-            button.FlatAppearance.BorderColor = Color.FromArgb(203, 213, 225);
-            button.Click += OnScreenKeyClicked;
-            row.Controls.Add(button);
-            keyboardButtons[action] = button;
+                if (keyBaseLabels.TryGetValue(btn, out string? baseText))
+                {
+                    btn.Text = upper ? baseText.ToUpperInvariant() : baseText.ToLowerInvariant();
+                }
+            }
+
+            ThemePalette palette = ActivePalette;
+            if (keyboardButtons.TryGetValue("CAPS", out List<Button>? capsBtns))
+            {
+                foreach (Button btn in capsBtns)
+                {
+                    btn.BackColor = capsLockOn ? palette.Primary : palette.SpecialKeyBackground;
+                    btn.ForeColor = capsLockOn ? Color.White : palette.SpecialKeyText;
+                }
+            }
         }
 
         private void OnScreenKeyClicked(object? sender, EventArgs e)
@@ -807,6 +808,11 @@ namespace Zaštita_projekat
 
             switch (action)
             {
+                case "CAPS":
+                    capsLockOn = !capsLockOn;
+                    UpdateKeyboardCaseLabels();
+                    txtMessage.Focus();
+                    return;
                 case "BACKSPACE":
                     if (txtMessage.SelectionLength > 0)
                     {
@@ -825,11 +831,13 @@ namespace Zaštita_projekat
                 case "CLEAR":
                     txtMessage.Clear();
                     break;
-                case "ENTER":
-                    btnSendMessage.PerformClick();
-                    break;
                 default:
-                    InsertAtCaret(action);
+                    string output = action;
+                    if (action.Length == 1 && char.IsLetter(action[0]))
+                    {
+                        output = ShouldUseUppercase ? action.ToUpperInvariant() : action.ToLowerInvariant();
+                    }
+                    InsertAtCaret(output);
                     break;
             }
 
@@ -846,6 +854,20 @@ namespace Zaštita_projekat
 
         private void Form1_KeyDown(object? sender, KeyEventArgs e)
         {
+            if (e.KeyCode == Keys.Delete)
+            {
+                e.SuppressKeyPress = true;
+                txtMessage.Clear();
+                HighlightKeyboardKey("CLEAR", true);
+                return;
+            }
+
+            if (e.KeyCode == Keys.CapsLock)
+            {
+                capsLockOn = Control.IsKeyLocked(Keys.CapsLock);
+                UpdateKeyboardCaseLabels();
+            }
+
             string? action = GetPhysicalKeyAction(e.KeyCode);
             if (action is not null)
             {
@@ -861,6 +883,12 @@ namespace Zaštita_projekat
 
         private void Form1_KeyUp(object? sender, KeyEventArgs e)
         {
+            if (e.KeyCode == Keys.Delete)
+            {
+                HighlightKeyboardKey("CLEAR", false);
+                return;
+            }
+
             string? action = GetPhysicalKeyAction(e.KeyCode);
             if (action is not null)
             {
@@ -897,6 +925,27 @@ namespace Zaštita_projekat
             };
         }
 
+        private void HighlightKeyboardKey(string action, bool pressed)
+        {
+            if (!keyboardButtons.TryGetValue(action, out List<Button>? buttons))
+            {
+                return;
+            }
+
+            ThemePalette palette = ActivePalette;
+            bool isSpecial = action is "BACKSPACE" or "CLEAR" or "CAPS";
+
+            foreach (Button button in buttons)
+            {
+                button.BackColor = pressed
+                    ? palette.Primary
+                    : (isSpecial ? palette.SpecialKeyBackground : palette.KeyBackground);
+                button.ForeColor = pressed
+                    ? Color.White
+                    : (isSpecial ? palette.SpecialKeyText : palette.KeyText);
+            }
+        }
+
         private string SelectedAlgorithm =>
             cmbAlgorithm.SelectedItem?.ToString() ?? CipherAlgorithms.Playfair;
 
@@ -908,12 +957,13 @@ namespace Zaštita_projekat
         private void ApplyTheme()
         {
             ThemePalette palette = ActivePalette;
+            bool isDark = ReferenceEquals(palette, darkTheme);
+
             BackColor = palette.FormBackground;
             lblTheme.ForeColor = palette.KeyText;
             chatPanel.BackColor = palette.ChatBackground;
             keyboardPanel.BackColor = palette.KeyboardBackground;
 
-            // Ako koristiš keyFrame unutar keyboardPanel-a
             if (keyboardPanel.Controls.ContainsKey("keyFrame"))
             {
                 keyboardPanel.Controls["keyFrame"]!.BackColor = palette.KeyboardBackground;
@@ -922,13 +972,22 @@ namespace Zaštita_projekat
             listActivityLog.BackColor = palette.LogBackground;
             listActivityLog.ForeColor = palette.KeyText;
 
-            ConfigureCombo(cmbAlgorithm);
-            ConfigureCombo(cmbTheme);
-            ConfigureTextBox(txtHost);
-            ConfigureTextBox(txtPort);
-            ConfigureTextBox(txtSenderName);
-            ConfigureTextBox(txtTargetDirectory);
-            ConfigureTextBox(txtMessage);
+            Color inputBg = isDark ? Color.FromArgb(30, 41, 59) : Color.White;
+            Color inputFg = isDark ? Color.FromArgb(241, 245, 249) : Color.FromArgb(30, 41, 59);
+
+            foreach (ComboBox combo in new[] { cmbAlgorithm, cmbTheme })
+            {
+                combo.FlatStyle = FlatStyle.Flat;
+                combo.BackColor = inputBg;
+                combo.ForeColor = inputFg;
+            }
+
+            foreach (TextBox tb in new[] { txtHost, txtPort, txtSenderName, txtTargetDirectory, txtMessage })
+            {
+                tb.BorderStyle = BorderStyle.FixedSingle;
+                tb.BackColor = inputBg;
+                tb.ForeColor = inputFg;
+            }
 
             ConfigureButton(btnListen, palette.SecondaryButton);
             btnListen.ForeColor = palette.KeyText;
@@ -940,32 +999,41 @@ namespace Zaštita_projekat
             ConfigureButton(btnStartWatcher, palette.Primary);
             ConfigureButton(btnStopWatcher, Color.FromArgb(71, 85, 105));
 
-            foreach (Button button in keyboardButtons.Values)
+            foreach (var pair in keyboardButtons)
             {
-                string? action = button.Tag?.ToString();
-                bool isSpecial = action is "BACKSPACE" or "CLEAR";
-                button.BackColor = isSpecial ? palette.SpecialKeyBackground : palette.KeyBackground;
-                button.ForeColor = isSpecial ? palette.SpecialKeyText : palette.KeyText;
-                button.FlatAppearance.BorderColor = palette.KeyBorder;
-                button.FlatAppearance.MouseOverBackColor = palette.KeyBorder;
+                string action = pair.Key;
+                bool isSpecial = action is "BACKSPACE" or "CLEAR" or "CAPS";
+
+                foreach (Button button in pair.Value)
+                {
+                    if (action == "CAPS" && capsLockOn)
+                    {
+                        button.BackColor = palette.Primary;
+                        button.ForeColor = Color.White;
+                    }
+                    else
+                    {
+                        button.BackColor = isSpecial ? palette.SpecialKeyBackground : palette.KeyBackground;
+                        button.ForeColor = isSpecial ? palette.SpecialKeyText : palette.KeyText;
+                    }
+
+                    button.FlatAppearance.BorderColor = palette.KeyBorder;
+                    button.FlatAppearance.MouseOverBackColor = palette.KeyBorder;
+                }
             }
 
+            RefreshChatPanelTheme(palette);
             SetConnectionStatus(lblConnectionStatus.Text);
         }
 
-        private void HighlightKeyboardKey(string action, bool pressed)
+        private void RefreshChatPanelTheme(ThemePalette palette)
         {
-            ThemePalette palette = ActivePalette;
-            foreach (Button button in keyboardButtons.Values)
+            foreach (Control ctrl in chatPanel.Controls)
             {
-                if (button.Tag?.ToString() != action) continue;
-                bool isSpecial = action is "BACKSPACE" or "CLEAR";
-                button.BackColor = pressed
-                    ? palette.Primary
-                    : (isSpecial ? palette.SpecialKeyBackground : palette.KeyBackground);
-                button.ForeColor = pressed
-                    ? Color.White
-                    : (isSpecial ? palette.SpecialKeyText : palette.KeyText);
+                if (ctrl is Panel row)
+                {
+                    row.BackColor = palette.ChatBackground;
+                }
             }
         }
 
@@ -979,17 +1047,21 @@ namespace Zaštita_projekat
             AddChatBubble(senderName, text, timestamp, outgoing: false);
         }
 
-        private void AddSystemMessage(string text, DateTime timestamp)
+        private void AddSystemMessage(string text, DateTime timestamp, bool? outgoing = null)
         {
-            AddChatBubble(null, text, timestamp, outgoing: null);
+            AddChatBubble(null, text, timestamp, outgoing);
         }
 
         private void AddChatBubble(string? senderName, string text, DateTime timestamp, bool? outgoing)
         {
             ThemePalette palette = ActivePalette;
+            bool isFileMessage =
+                text.StartsWith("Poslat fajl:", StringComparison.OrdinalIgnoreCase) ||
+                text.StartsWith("Primljen fajl:", StringComparison.OrdinalIgnoreCase);
+
             Panel row = new()
             {
-                Width = chatPanel.ClientSize.Width - 24,
+                Width = Math.Max(120, chatPanel.ClientSize.Width - 24),
                 Height = 82,
                 Margin = new Padding(0, 4, 0, 4),
                 BackColor = palette.ChatBackground
@@ -997,52 +1069,59 @@ namespace Zaštita_projekat
 
             Panel bubble = new()
             {
-                BackColor = outgoing == true
-                    ? palette.Primary
-                    : outgoing == false
-                        ? palette.IncomingBubble
-                        : Color.FromArgb(254, 243, 199),
+                BackColor = isFileMessage
+                    ? Color.FromArgb(254, 243, 199)
+                    : outgoing == true
+                        ? palette.Primary
+                        : outgoing == false
+                            ? palette.IncomingBubble
+                            : Color.FromArgb(254, 243, 199),
                 Padding = new Padding(12, 8, 12, 6)
             };
 
+            string displayText = (outgoing == false && !string.IsNullOrWhiteSpace(senderName))
+                ? $"{senderName}: {text}"
+                : text;
+
             Label content = new()
             {
-                Text = text,
+                Text = displayText,
                 AutoSize = true,
                 MaximumSize = new Size(520, 0),
-                ForeColor = outgoing == true
-                    ? Color.White
-                    : outgoing == false
-                        ? palette.IncomingText
-                        : Color.FromArgb(100, 116, 139),
-                Font = new Font("Segoe UI", 10F, outgoing == null ? FontStyle.Italic : FontStyle.Regular)
+                ForeColor = isFileMessage
+                    ? Color.FromArgb(100, 116, 139)
+                    : outgoing == true
+                        ? Color.White
+                        : outgoing == false
+                            ? palette.IncomingText
+                            : Color.FromArgb(100, 116, 139),
+                Font = new Font("Segoe UI", 10F, isFileMessage || outgoing == null ? FontStyle.Italic : FontStyle.Regular)
             };
 
-            if (!string.IsNullOrWhiteSpace(senderName) && outgoing == false)
-            {
-                content.Text = $"{senderName}\n{text}";
-            }
-
             bubble.Controls.Add(content);
-            bubble.Size = new Size(Math.Min(620, content.PreferredSize.Width + 24), content.PreferredSize.Height + 38);
+            bubble.Size = new Size(
+                Math.Min(620, content.PreferredSize.Width + 28),
+                content.PreferredSize.Height + 38);
 
             Label time = new()
             {
                 Text = timestamp.ToString("HH:mm"),
                 Font = new Font("Segoe UI", 8F),
-                ForeColor = outgoing == true
+                ForeColor = (!isFileMessage && outgoing == true)
                     ? Color.FromArgb(219, 234, 254)
                     : Color.FromArgb(100, 116, 139),
                 AutoSize = true
             };
-            time.Location = new Point(bubble.Width - time.PreferredSize.Width - 8, bubble.Height - time.PreferredSize.Height - 4);
+            time.Location = new Point(
+                Math.Max(8, bubble.Width - time.PreferredSize.Width - 8),
+                Math.Max(4, bubble.Height - time.PreferredSize.Height - 4));
             bubble.Controls.Add(time);
 
             bubble.Location = outgoing == true
-                ? new Point(row.Width - bubble.Width - 10, 4)
+                ? new Point(Math.Max(10, row.Width - bubble.Width - 10), 4)
                 : outgoing == false
                     ? new Point(10, 4)
-                    : new Point((row.Width - bubble.Width) / 2, 4);
+                    : new Point(Math.Max(10, (row.Width - bubble.Width) / 2), 4);
 
             row.Controls.Add(bubble);
             row.Height = bubble.Height + 12;
@@ -1115,11 +1194,17 @@ namespace Zaštita_projekat
 
                 foreach (ConversationHistoryEntry entry in entries)
                 {
-                    if (entry.Direction == "Incoming")
+                    bool isOutgoing = entry.Direction == "Outgoing";
+                    if (entry.ContentType == ContentType.File)
+                    {
+                        string prefix = isOutgoing ? "Poslat fajl:" : "Primljen fajl:";
+                        AddSystemMessage($"{prefix} {entry.Content}", entry.TimestampUtc.ToLocalTime(), outgoing: isOutgoing);
+                    }
+                    else if (entry.Direction == "Incoming")
                     {
                         AddIncomingMessage(entry.SenderName, entry.Content, entry.TimestampUtc.ToLocalTime());
                     }
-                    else if (entry.Direction == "Outgoing")
+                    else if (isOutgoing)
                     {
                         AddOutgoingMessage(entry.Content, entry.TimestampUtc.ToLocalTime());
                     }
